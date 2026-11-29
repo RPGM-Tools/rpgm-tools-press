@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - [Internal] [Discord] The release announcer now copies each new release to Cresset as an owner-scope notice in `both` mode, using the client kit vendored at `.github/scripts/lib/cresset-notify.mjs`. Discord still gets the first and only announcement, and the workflow keeps the comparison log as a build artifact for 90 days for `cresset diff-report --log`. A Cresset failure is logged without failing the run, and nothing changes while `CRESSET_PRESS_TOKEN` is unset.
-- [Internal] [Infra] Add `apps/search-probe`, a Worker that checks Cogitator and both sites' `/api/search-embedding` routes every 5 minutes and posts a warning event to Cresset when a check fails.
+- [Internal] [Infra] Add `apps/search-probe`, a Worker that monitors Cogitator and both sites' `/api/search-embedding` routes and posts events to Cresset.
 - [Visible] [Discord] A repo can be paused: it stays on The Ledger, and its new releases are recorded without a Discord announcement. Enrolling it again resumes announcements.
 - [Internal] [Content-Sync] The `enroll-repo` workflow takes four decisions: enroll, pause, remove and decline. Remove takes a repo off The Ledger, deletes its synced releases and keeps discovery from offering it again.
 - [Internal] [Content-Sync] Each sync copies the emoji and color of every project the Stuff registry lists into `repos.json`. It uses the `STUFF_API_ACCESS_CLIENT_ID` and `STUFF_API_ACCESS_CLIENT_SECRET` secrets, and a project Stuff does not list keeps the values in the file.
@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [Visible] [Search] Off-topic searches, such as a recipe or a sports query, no longer show related results because the minimum match score is higher.
 - [Visible] [Search] Repeat searches now answer faster: the sites store each search's result and no longer ask the maintainer's server again for the same search, and a search made on one site is already stored for the other.
 - [Internal] [Infra] The search probe Worker (`apps/search-probe`) now retries a failed Cogitator check twice, after 5 seconds and after 15 seconds, before it posts a warning event to Cresset. Previously, a single 502 from a brief tunnel interruption posted a warning immediately, about once a day, even though the next 5-minute check passed.
+- [Internal] [Infra] `apps/search-probe` now sends five GET requests that load no model to dowser's embeddings route every 5 minutes and checks both sites' `/api/search-embedding` routes. Full embedding requests run three times daily. Some failing requests (5xx, 401, 403, or 404) report degraded, all five down. An event opens after 3 consecutive failing runs (2 for daily runs), posts once per outage, and recovers after 2 clean runs, with state under `probe-state:` keys in the search embedding KV. Keyword-fallback events are info; failing site routes stay warnings.
 
 ### Removed
 
