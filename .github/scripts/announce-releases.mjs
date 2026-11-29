@@ -184,7 +184,7 @@ function releaseLabel(tracked, look, data) {
 }
 
 /**
- * The Cresset copy of a release announcement: a community-scope notice with the
+ * The Cresset copy of a release announcement: an owner-scope notice with the
  * release notes as its body and the Ledger page as its link. The fingerprint and
  * class are unique per release so Cresset never merges two releases into one event.
  * @param {{displayName: string, repo?: string}} tracked
@@ -206,7 +206,7 @@ export function buildCressetFields(tracked, look, data, body, ledgerUrl, entryId
     repo: data.repo,
     link: ledgerUrl,
     kind: "notice",
-    scope: "community",
+    scope: "owner",
     category: "community",
     severity: "info",
   };

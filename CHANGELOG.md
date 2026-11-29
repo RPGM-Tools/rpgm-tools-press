@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- [Internal] [Discord] The release announcer now copies each new release to Cresset as a community-scope notice in `both` mode, using the client kit vendored at `.github/scripts/lib/cresset-notify.mjs`. Discord still gets the first and only announcement, and the workflow keeps the comparison log as a build artifact for 90 days for `cresset diff-report --log`. A Cresset failure is logged without failing the run, and nothing changes while `CRESSET_PRESS_TOKEN` is unset.
+- [Internal] [Discord] The release announcer now copies each new release to Cresset as an owner-scope notice in `both` mode, using the client kit vendored at `.github/scripts/lib/cresset-notify.mjs`. Discord still gets the first and only announcement, and the workflow keeps the comparison log as a build artifact for 90 days for `cresset diff-report --log`. A Cresset failure is logged without failing the run, and nothing changes while `CRESSET_PRESS_TOKEN` is unset.
 - [Internal] [Infra] Add `apps/search-probe`, a Worker that checks Cogitator and both sites' `/api/search-embedding` routes every 5 minutes and posts a warning event to Cresset when a check fails.
 - [Visible] [Discord] A repo can be paused: it stays on The Ledger, and its new releases are recorded without a Discord announcement. Enrolling it again resumes announcements.
 - [Internal] [Content-Sync] The `enroll-repo` workflow takes four decisions: enroll, pause, remove and decline. Remove takes a repo off The Ledger, deletes its synced releases and keeps discovery from offering it again.
