@@ -111,6 +111,9 @@ jobs:
           DISCORD_OTHER_PROJECTS_RELEASE_TAG_ID: ${{ vars.DISCORD_OTHER_PROJECTS_RELEASE_TAG_ID }}
           DISCORD_OTHER_PROJECTS_ROLE_ID: ${{ vars.DISCORD_OTHER_PROJECTS_ROLE_ID }}
           DISCORD_OTHER_PROJECTS_MODE: ${{ vars.DISCORD_OTHER_PROJECTS_MODE }}
+          # Empty until the Cresset login exists; the announcer then posts to Discord only.
+          CRESSET_PRESS_TOKEN: ${{ secrets.CRESSET_PRESS_TOKEN }}
+          CRESSET_HOME: ${{ runner.temp }}/cresset
         run: |
           node .github/scripts/announce-releases.mjs
           if [ -n "$(git status --porcelain apps/releases/announced.json)" ]; then
@@ -121,3 +124,12 @@ jobs:
             git pull --rebase
             git push
           fi
+      # `cresset diff-report --log` reads this file to compare the Discord post with Cresset's copy.
+      - name: Keep the Cresset comparison log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cresset-compare-${{ github.run_id }}
+          path: ${{ runner.temp }}/cresset/compare.log
+          if-no-files-found: ignore
+          retention-days: 90
