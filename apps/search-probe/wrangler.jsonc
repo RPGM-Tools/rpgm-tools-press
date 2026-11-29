@@ -7,8 +7,14 @@
   "account_id": "bb37de82a8d1040e9945ead5a03bab8d",
   "workers_dev": false,
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": ["*/5 * * * *", "23 1,9,17 * * *"]
   },
+  "kv_namespaces": [
+    {
+      "binding": "SEARCH_EMBEDDING_CACHE",
+      "id": "a22f524658a24ab1a15a3f9fad9f9c7f"
+    }
+  ],
   "secrets": {
     "required": ["PRESS_SEARCH_ACCESS_ID", "PRESS_SEARCH_ACCESS_SECRET", "COGITATOR_EMBED_KEY", "CRESSET_PRESS_PROBE_TOKEN"]
   },
