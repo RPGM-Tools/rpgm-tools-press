@@ -1,14 +1,5 @@
 [
   {
-    "owner": "neostryder",
-    "repo": "neostryder/hearth",
-    "url": "https://github.com/neostryder/hearth",
-    "description": "A small administrator helper for a family member's Linux computer: requests wait for the owner's approval through Cresset.",
-    "suggestedFamily": "other-projects",
-    "latestTag": null,
-    "discoveredAt": "2026-12-04T23:24:07Z"
-  },
-  {
     "owner": "RPGM-Tools",
     "repo": "RPGM-Tools/discord-github-sync",
     "url": "https://github.com/RPGM-Tools/discord-github-sync",
