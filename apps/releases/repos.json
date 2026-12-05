@@ -17,6 +17,7 @@
   { "owner": "neostryder", "repo": "scout", "displayName": "Scout", "family": "other-projects", "status": "enrolled", "enrolledAt": "2026-10-09T23:43:27Z", "kind": "tool", "releaseSource": "tags", "emoji": "🔭", "color": "#00838f" },
   { "owner": "neostryder", "repo": "juhandu", "displayName": "Juhandu", "family": "other-projects", "status": "enrolled", "enrolledAt": "2026-10-10T15:36:56Z", "kind": "tool", "releaseSource": "releases", "emoji": "📡", "color": "#d81b60" },
   { "owner": "neostryder", "repo": "hearth", "displayName": "Hearth", "family": "other-projects", "status": "enrolled", "enrolledAt": "2026-12-05T00:47:41Z", "kind": "tool", "releaseSource": "tags", "emoji": "📦", "color": "#546e7a" },
+  { "owner": "RPGM-Tools", "repo": "discord-github-sync", "displayName": "Discord Github Sync", "family": "other-projects", "status": "enrolled", "enrolledAt": "2026-12-05T00:47:57Z", "kind": "tool", "releaseSource": "tags", "emoji": "📦", "color": "#546e7a" },
   { "owner": "neostryder", "repo": "Evielution", "status": "declined" },
   { "owner": "neostryder", "repo": "hermes-agent", "status": "declined" },
   { "owner": "neostryder", "repo": "hermes-openai-proxy", "status": "declined" },
