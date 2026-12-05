@@ -30,10 +30,8 @@
  */
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { sendEvent } from "./lib/cresset-notify.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
@@ -184,59 +182,6 @@ function releaseLabel(tracked, look, data) {
 }
 
 /**
- * The Cresset copy of a release announcement: an owner-scope notice with the
- * release notes as its body and the Ledger page as its link. The fingerprint and
- * class are unique per release so Cresset never merges two releases into one event.
- * @param {{displayName: string, repo?: string}} tracked
- * @param {{namePrefix: string}} look
- * @param {{version: string, repo?: string}} data
- * @param {string} body
- * @param {string} ledgerUrl
- * @param {string} entryId
- */
-export function buildCressetFields(tracked, look, data, body, ledgerUrl, entryId) {
-  const { title, version } = releaseLabel(tracked, look, data);
-  return {
-    title: `${title} v${version} has shipped`,
-    description: `${title} v${version} has shipped. Release notes: ${ledgerUrl}`,
-    body: fitToLimit(reflow(body), 7500, ledgerUrl),
-    class: `release:${entryId}`,
-    fingerprint: `press-release:${entryId}`,
-    project: title,
-    repo: data.repo,
-    link: ledgerUrl,
-    kind: "notice",
-    scope: "owner",
-    category: "community",
-    severity: "info",
-  };
-}
-
-/**
- * Sends the Cresset copy in "both" mode. The mode is pinned here, so a Hub
- * setting cannot turn the Discord post off: the direct post runs first and is the
- * only announcements post. A Cresset problem is logged and never fails the run.
- * Returns the sender result, or null when the kit could not run at all.
- * @param {Record<string, unknown>} fields
- * @param {() => Promise<boolean>} postDirect
- */
-async function sendViaCresset(fields, postDirect) {
-  const home = process.env.CRESSET_HOME || path.join(tmpdir(), "cresset");
-  const cfg = {
-    _path: path.join(home, "cresset.json"),
-    url: process.env.CRESSET_URL || "https://cresset.rpgm.tools",
-    token_key: "CRESSET_PRESS_TOKEN",
-    senders: { "press-releases": { mode: "both", remote_config: false, defaults: { host: "github-actions", component: "press-releases" } } },
-  };
-  try {
-    return await sendEvent(fields, "press-releases", { cfg, fallback: postDirect });
-  } catch (err) {
-    console.log(`::warning::Cresset send failed for ${fields.title}: ${err?.message ?? err}`);
-    return null;
-  }
-}
-
-/**
  * @param {{displayName: string, kind?: string, emoji?: string, color?: string}} tracked
  * @param {{username: string, avatarUrl: string, namePrefix: string, footer: Record<string, string>}} look
  * @param {{version: string, url: string}} data
@@ -354,9 +299,7 @@ async function main() {
       continue;
     }
 
-    let attempted = false;
-    const postDirect = async () => {
-      attempted = true;
+    try {
       const res = await fetch(`${webhook}?wait=true`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -383,17 +326,9 @@ async function main() {
         console.log(`::warning::Discord returned ${res.status} for ${payload.thread_name}: ${(await res.text()).slice(0, 200)}`);
         counts.failed += 1;
       }
-      return res.ok;
-    };
-
-    // Without a Cresset login the announcer behaves exactly as before.
-    if (process.env.CRESSET_PRESS_TOKEN) {
-      const fields = buildCressetFields(tracked, look, entry.data, entry.body, `${SITE}/releases/${entry.id}/`, entry.id);
-      const result = await sendViaCresset(fields, postDirect);
-      if (result) console.log(`[cresset] ${tracked.family}: ${payload.thread_name}: old path ${result.direct?.ok ? "ok" : "failed"}, Cresset ${result.cresset?.ok ? "ok" : "failed"}`);
+    } catch (err) {
+      console.log(`::warning::Discord request failed for ${payload.thread_name}: ${err?.name ?? "Error"}`);
     }
-    // If the kit could not run before the old path, post directly so nothing is lost.
-    if (!attempted) await postDirect();
   }
 
   await writeFile(ANNOUNCED_PATH, `${JSON.stringify([...handled].sort(), null, 2)}\n`, "utf8");
