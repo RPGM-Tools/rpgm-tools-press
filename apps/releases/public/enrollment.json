@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "owner": "neostryder",
+    "repo": "neostryder/cogitator",
+    "url": "https://github.com/neostryder/cogitator",
+    "description": "Cogitator: install, run and expose local AI engines and models across machines",
+    "suggestedFamily": "other-projects",
+    "latestTag": null,
+    "discoveredAt": "2026-12-10T08:39:36Z"
+  },
+  {
+    "owner": "neostryder",
+    "repo": "neostryder/cresset",
+    "url": "https://github.com/neostryder/cresset",
+    "description": "Notification and decision hub on Cloudflare Workers",
+    "suggestedFamily": "other-projects",
+    "latestTag": null,
+    "discoveredAt": "2026-12-10T08:39:36Z"
+  },
+  {
+    "owner": "neostryder",
+    "repo": "neostryder/wordsmith-kit",
+    "url": "https://github.com/neostryder/wordsmith-kit",
+    "description": "A drafting and checking process for text that does not read as machine-written, packaged as two skills with a pluggable judge.",
+    "suggestedFamily": "other-projects",
+    "latestTag": null,
+    "discoveredAt": "2026-12-10T08:39:36Z"
+  }
+]
