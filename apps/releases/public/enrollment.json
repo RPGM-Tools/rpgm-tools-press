@@ -25,5 +25,14 @@
     "suggestedFamily": "other-projects",
     "latestTag": null,
     "discoveredAt": "2026-12-10T08:39:36Z"
+  },
+  {
+    "owner": "neostryder",
+    "repo": "neostryder/intel-board",
+    "url": "https://github.com/neostryder/intel-board",
+    "description": "A technology radar and intake board for tracking models, tools, and techniques, built on Cloudflare Workers and D1.",
+    "suggestedFamily": "other-projects",
+    "latestTag": null,
+    "discoveredAt": "2026-12-18T07:29:26Z"
   }
 ]
