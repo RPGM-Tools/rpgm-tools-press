@@ -16,17 +16,11 @@
  * unauthenticated rate limit - fine for local/manual runs, a real token
  * should be supplied in CI.
  *
- * Only a strict `vX.Y.Z` tag is synced (or `<tagPrefix>vX.Y.Z` for a repo
- * that sets `tagPrefix`) - GitHub's own `prerelease` flag is NOT used as the
- * filter, because it marks every pre-1.0 version true as well as genuine
- * rolling/edge builds (tagged `vX.Y.Z-edge.N`), and pre-1.0 history is real
- * release history, not noise. The tag pattern alone already excludes edge
- * builds and anything not meant as a real version.
+ * Stable version tags are eligible in every repo. A repo that explicitly opts in also gets its published vX.Y.Z-beta.N releases. Edge builds and drafts stay excluded.
  *
  * Each repo declares its source in repos.json: `releases` reads the Releases
  * API, so the core game's ~1,400 inherited upstream Angband tags never enter
- * the picture, and `tags` (the default) reads the tag list. Either source is
- * then filtered to the same strict pattern.
+ * the picture, and `tags` (the default) reads the tag list.
  *
  * Either way, the actual release-notes content comes from that version's
  * own section of CHANGELOG.md at that tag - never a GitHub Release's own
@@ -48,7 +42,7 @@
 
 import { mkdir, readdir, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
@@ -57,6 +51,24 @@ const OUTPUT_ROOT = path.join(REPO_ROOT, "apps", "releases", "src", "content", "
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const STABLE_TAG_PATTERN = /^v\d+\.\d+\.\d+$/;
+const BETA_TAG_PATTERN = /^v\d+\.\d+\.\d+-beta\.\d+$/;
+
+/**
+ * @param {{tagPrefix?: string, includeBetas?: boolean}} tracked
+ * @param {readonly string[]} stableCandidates
+ * @param {readonly {tag_name: string, draft?: boolean, published_at?: string | null}[]} releases
+ */
+export function selectReleaseTags(tracked, stableCandidates, releases) {
+  const prefix = tracked.tagPrefix ?? "";
+  const matches = (tag, pattern) => tag.startsWith(prefix) && pattern.test(tag.slice(prefix.length));
+  const tags = new Set(stableCandidates.filter((tag) => matches(tag, STABLE_TAG_PATTERN)));
+  if (tracked.includeBetas) {
+    for (const release of releases) {
+      if (!release.draft && release.published_at && matches(release.tag_name, BETA_TAG_PATTERN)) tags.add(release.tag_name);
+    }
+  }
+  return [...tags];
+}
 
 function ghHeaders() {
   const headers = {
@@ -342,7 +354,7 @@ async function buildEntryForTag(tracked, tag, { fallbackBody, fallbackPublishedA
 
 async function main() {
   const reposRaw = await readFile(REPOS_JSON_PATH, "utf8");
-  /** @type {{owner: string, repo: string, displayName: string, status: string, tagPrefix?: string, kind?: string, emoji?: string}[]} */
+  /** @type {{owner: string, repo: string, displayName: string, status: string, tagPrefix?: string, kind?: string, emoji?: string, color?: string, releaseSource?: string, includeBetas?: boolean}[]} */
   const allRepos = JSON.parse(reposRaw);
   const repos = allRepos.filter((r) => r.status === "enrolled");
 
@@ -370,7 +382,7 @@ async function main() {
 
     let entries = [];
     try {
-      const allReleases = await fetchAllReleases(tracked.owner, tracked.repo);
+      const allReleases = (await fetchAllReleases(tracked.owner, tracked.repo)).filter((release) => !release.draft);
       const releaseByTag = new Map(allReleases.map((r) => [r.tag_name, r]));
 
       // Which set of versions this repo publishes is DECLARED in repos.json, not
@@ -387,15 +399,10 @@ async function main() {
       // Angband tags, 34 of which match the stable pattern exactly (v2.5.8 through
       // v3.5.0) and would otherwise appear as if they were our releases.
       const releaseSource = tracked.releaseSource ?? "tags";
-      const isStable = (t) => t.startsWith(tracked.tagPrefix ?? "") && STABLE_TAG_PATTERN.test(t.slice((tracked.tagPrefix ?? "").length));
-      let sourceTags;
-
-      if (releaseSource === "releases") {
-        sourceTags = allReleases.map((r) => r.tag_name).filter(isStable);
-      } else {
-        const tags = await fetchAllTags(tracked.owner, tracked.repo);
-        sourceTags = tags.map((t) => t.name).filter(isStable);
-      }
+      const stableCandidates = releaseSource === "releases"
+        ? allReleases.map((release) => release.tag_name)
+        : (await fetchAllTags(tracked.owner, tracked.repo)).map((tag) => tag.name);
+      const sourceTags = selectReleaseTags(tracked, stableCandidates, allReleases);
 
       // A matching Release is enrichment on top of a tag, never the thing that
       // decides whether the tag is listed: assets and a canonical URL when one
@@ -482,7 +489,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("sync-releases failed:", err);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error("sync-releases failed:", err);
+    process.exitCode = 1;
+  });
+}

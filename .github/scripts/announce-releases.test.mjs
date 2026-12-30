@@ -4,6 +4,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { selectReleaseTags } from "./sync-releases.mjs";
 
 const webhook = "https://discord.example/webhook";
 const preload = `data:text/javascript,${encodeURIComponent(`
@@ -37,14 +38,16 @@ test("The release announcer posts a silent thread and a News reply once", async 
   await writeFile(path.join(app, "discord-families.json"), JSON.stringify({
     "rpgm-tools": { username: "Press", namePrefix: "", footer: { default: "{title}" } },
   }));
-  await writeFile(path.join(content, "v1.0.0.md"), `---
+  const release = `---
 repo: "example/sample"
 version: "v1.0.0"
 publishedAt: "${new Date().toISOString()}"
 url: "https://example.test/releases/v1.0.0"
 ---
 Release notes.
-`);
+`;
+  await writeFile(path.join(content, "v1.0.0.md"), release);
+  await writeFile(path.join(content, "v1.1.0-beta.1.md"), release.replaceAll("v1.0.0", "v1.1.0-beta.1"));
   await writeFile(checkpoint, JSON.stringify(["sample/v0.9.0"]));
 
   const run = (replyFailure = "") => execFileSync(process.execPath, ["--import", preload, script], {
@@ -74,4 +77,28 @@ Release notes.
   assert.equal(run("1").length, 2);
   assert.deepEqual(JSON.parse(await readFile(checkpoint, "utf8")), ["sample/v0.9.0", "sample/v1.0.0"]);
   assert.deepEqual(run(), []);
+});
+
+const publishedAt = "2026-12-30T12:00:00Z";
+const releases = [
+  { tag_name: "v0.9.0", published_at: publishedAt, prerelease: true },
+  { tag_name: "v1.2.0-beta.2", published_at: publishedAt },
+  { tag_name: "v1.2.0-beta.3", published_at: publishedAt, draft: true },
+  { tag_name: "v1.2.0-beta.4", published_at: null },
+  { tag_name: "v1.2.0-edge.1", published_at: publishedAt },
+  { tag_name: "v1.2.0-rc.1", published_at: publishedAt },
+];
+
+test("only opted-in repos list published numbered betas", () => {
+  const tags = [...releases.map((release) => release.tag_name), "v1.2.0-beta.5"];
+  assert.deepEqual(selectReleaseTags({}, tags, releases), ["v0.9.0"]);
+  assert.deepEqual(selectReleaseTags({ includeBetas: true }, tags, releases), ["v0.9.0", "v1.2.0-beta.2"]);
+});
+
+test("beta tags use the same prefix as stable tags", () => {
+  const prefixed = releases.map((release) => ({ ...release, tag_name: `app-${release.tag_name}` }));
+  assert.deepEqual(
+    selectReleaseTags({ tagPrefix: "app-", includeBetas: true }, ["v1.0.0", "app-v1.0.0"], [...releases, ...prefixed]),
+    ["app-v1.0.0", "app-v1.2.0-beta.2"],
+  );
 });

@@ -229,7 +229,9 @@ async function listEntries() {
     for (const file of files) {
       if (!file.endsWith(".md")) continue;
       const parsed = parseEntry(await readFile(path.join(CONTENT_ROOT, folder, file), "utf8"));
-      if (parsed) entries.push({ id: `${folder}/${file.replace(/\.md$/, "")}`, ...parsed });
+      if (parsed && !/-beta\.\d+$/.test(parsed.data.version ?? "")) {
+        entries.push({ id: `${folder}/${file.replace(/\.md$/, "")}`, ...parsed });
+      }
     }
   }
   return entries.sort((a, b) => (a.data.publishedAt ?? "").localeCompare(b.data.publishedAt ?? ""));
