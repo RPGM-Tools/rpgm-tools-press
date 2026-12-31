@@ -34,14 +34,5 @@
     "suggestedFamily": "other-projects",
     "latestTag": null,
     "discoveredAt": "2026-12-18T07:29:26Z"
-  },
-  {
-    "owner": "neostryder",
-    "repo": "neostryder/strider-bot",
-    "url": "https://github.com/neostryder/strider-bot",
-    "description": "A Discord bot that answers questions in one channel from a cleared document set, with owner approval for drafts",
-    "suggestedFamily": "other-projects",
-    "latestTag": null,
-    "discoveredAt": "2026-12-31T04:13:16Z"
   }
 ]

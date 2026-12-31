@@ -24,5 +24,6 @@
   { "owner": "neostryder", "repo": "seerstone", "status": "declined" },
   { "owner": "neostryder", "repo": "squire-telemetry", "status": "declined" },
   { "owner": "RPGM-Tools", "repo": "foundry", "status": "declined" },
-  { "owner": "RPGM-Tools", "repo": "tools", "status": "declined" }
+  { "owner": "RPGM-Tools", "repo": "tools", "status": "declined" },
+  { "owner": "neostryder", "repo": "strider-bot", "status": "declined" }
 ]
